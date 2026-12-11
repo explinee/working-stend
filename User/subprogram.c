@@ -8,6 +8,7 @@
 #include "periphery.h"
 //***** Defines ***************************************************************
 extern uint8_t CRC8;
+uint8_t g_potPosition;
 //***** DelaY *****************************************************************
 void DelaY(uint32_t Time)
 {
@@ -47,6 +48,15 @@ void PoteN(uint8_t DriF)
 		}//for
 	 GPIOC->BSRR |= 1 << 3;
 	}//DriF
+	{
+		uint8_t steps = (uint8_t)(DriF & 127u);
+		if ((DriF & 128u) != 0u) {
+			g_potPosition = (g_potPosition > steps) ? (uint8_t)(g_potPosition - steps) : 0u;
+		} else {
+			uint16_t next = (uint16_t)g_potPosition + steps;
+			g_potPosition = (next > 63u) ? 63u : (uint8_t)next;
+		}
+	}
 }
 //***** WrdaC *****************************************************************
 void WrdaC(uint8_t DatH,uint8_t DatL)

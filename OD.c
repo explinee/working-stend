@@ -20,9 +20,8 @@
 /*******************************************************************************
     OD data initialization of all groups
 *******************************************************************************/
-OD_ATTR_RAM OD_RAM_t OD_RAM = {
+OD_ATTR_PERSIST_COMM OD_PERSIST_COMM_t OD_PERSIST_COMM = {
     .x1000_deviceType = 0x00000000,
-    .x1001_errorRegister = 0x00,
     .x1008_manufacturerDeviceName = {'S', 'T', 'A', 'N', 'D', 0},
     .x100A_manufacturerSoftwareVersion = {'1', '.', '0', '.', '0', 0},
     .x1014_COB_ID_EMCY = 0x00000080,
@@ -33,6 +32,24 @@ OD_ATTR_RAM OD_RAM_t OD_RAM = {
         .productCode = 0x00000001,
         .revisionNumber = 0x00000001,
         .serialNumber = 0x00000001
+    },
+    .x2000_nodeId = 0x01,
+    .x2001_canBitrate = 125
+};
+
+typedef char OD_persist_size_ok[(sizeof(OD_PERSIST_COMM) == 48u) ? 1 : -1];
+
+OD_ATTR_RAM OD_RAM_t OD_RAM = {
+    .x1001_errorRegister = 0x00,
+    .x1010_storeParameters = {
+        .highestSub_indexSupported = 0x02,
+        .saveAllParameters = 0x00000001,
+        .saveCommunicationParameters = 0x00000001
+    },
+    .x1011_restoreDefaultParameters = {
+        .highestSub_indexSupported = 0x02,
+        .restoreAllDefaultParameters = 0x00000001,
+        .restoreCommunicationDefaultParameters = 0x00000001
     },
     .x1200_SDOServerParameter = {
         .highestSub_indexSupported = 0x02,
@@ -48,9 +65,9 @@ OD_ATTR_RAM OD_RAM_t OD_RAM = {
     .x2111_expanderCommandEcho_sub0 = 0x10,
     .x2111_expanderCommandEcho = {0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00},
     .x2120_transistorCommand_sub0 = 0x26,
-    .x2120_transistorCommand = {0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00},
+    .x2120_transistorCommand = {0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00},
     .x2121_transistorCommandEcho_sub0 = 0x26,
-    .x2121_transistorCommandEcho = {0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00},
+    .x2121_transistorCommandEcho = {0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00},
     .x2130_DAC_SetCode_sub0 = 0x08,
     .x2130_DAC_SetCode = {0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000},
     .x2131_DAC_CommandEcho_sub0 = 0x08,
@@ -69,10 +86,14 @@ typedef struct {
     OD_obj_var_t o_1001_errorRegister;
     OD_obj_var_t o_1008_manufacturerDeviceName;
     OD_obj_var_t o_100A_manufacturerSoftwareVersion;
+    OD_obj_record_t o_1010_storeParameters[3];
+    OD_obj_record_t o_1011_restoreDefaultParameters[3];
     OD_obj_var_t o_1014_COB_ID_EMCY;
     OD_obj_var_t o_1017_producerHeartbeatTime;
     OD_obj_record_t o_1018_identity[5];
     OD_obj_record_t o_1200_SDOServerParameter[3];
+    OD_obj_var_t o_2000_nodeId;
+    OD_obj_var_t o_2001_canBitrate;
     OD_obj_array_t o_2100_relayGroupCommand;
     OD_obj_array_t o_2101_relayGroupCommandEcho;
     OD_obj_array_t o_2110_expanderCommand;
@@ -87,7 +108,7 @@ typedef struct {
 
 static CO_PROGMEM ODObjs_t ODObjs = {
     .o_1000_deviceType = {
-        .dataOrig = &OD_RAM.x1000_deviceType,
+        .dataOrig = &OD_PERSIST_COMM.x1000_deviceType,
         .attribute = ODA_SDO_R | ODA_MB,
         .dataLength = 4
     },
@@ -97,52 +118,92 @@ static CO_PROGMEM ODObjs_t ODObjs = {
         .dataLength = 1
     },
     .o_1008_manufacturerDeviceName = {
-        .dataOrig = &OD_RAM.x1008_manufacturerDeviceName[0],
+        .dataOrig = &OD_PERSIST_COMM.x1008_manufacturerDeviceName[0],
         .attribute = ODA_SDO_R | ODA_STR,
         .dataLength = 5
     },
     .o_100A_manufacturerSoftwareVersion = {
-        .dataOrig = &OD_RAM.x100A_manufacturerSoftwareVersion[0],
+        .dataOrig = &OD_PERSIST_COMM.x100A_manufacturerSoftwareVersion[0],
         .attribute = ODA_SDO_R | ODA_STR,
         .dataLength = 5
     },
-    .o_1014_COB_ID_EMCY = {
-        .dataOrig = &OD_RAM.x1014_COB_ID_EMCY,
-        .attribute = ODA_SDO_RW | ODA_MB,
-        .dataLength = 4
-    },
-    .o_1017_producerHeartbeatTime = {
-        .dataOrig = &OD_RAM.x1017_producerHeartbeatTime,
-        .attribute = ODA_SDO_RW | ODA_MB,
-        .dataLength = 2
-    },
-    .o_1018_identity = {
+    .o_1010_storeParameters = {
         {
-            .dataOrig = &OD_RAM.x1018_identity.highestSub_indexSupported,
+            .dataOrig = &OD_RAM.x1010_storeParameters.highestSub_indexSupported,
             .subIndex = 0,
             .attribute = ODA_SDO_R,
             .dataLength = 1
         },
         {
-            .dataOrig = &OD_RAM.x1018_identity.vendor_ID,
+            .dataOrig = &OD_RAM.x1010_storeParameters.saveAllParameters,
+            .subIndex = 1,
+            .attribute = ODA_SDO_RW | ODA_MB,
+            .dataLength = 4
+        },
+        {
+            .dataOrig = &OD_RAM.x1010_storeParameters.saveCommunicationParameters,
+            .subIndex = 2,
+            .attribute = ODA_SDO_RW | ODA_MB,
+            .dataLength = 4
+        }
+    },
+    .o_1011_restoreDefaultParameters = {
+        {
+            .dataOrig = &OD_RAM.x1011_restoreDefaultParameters.highestSub_indexSupported,
+            .subIndex = 0,
+            .attribute = ODA_SDO_R,
+            .dataLength = 1
+        },
+        {
+            .dataOrig = &OD_RAM.x1011_restoreDefaultParameters.restoreAllDefaultParameters,
+            .subIndex = 1,
+            .attribute = ODA_SDO_RW | ODA_MB,
+            .dataLength = 4
+        },
+        {
+            .dataOrig = &OD_RAM.x1011_restoreDefaultParameters.restoreCommunicationDefaultParameters,
+            .subIndex = 2,
+            .attribute = ODA_SDO_RW | ODA_MB,
+            .dataLength = 4
+        }
+    },
+    .o_1014_COB_ID_EMCY = {
+        .dataOrig = &OD_PERSIST_COMM.x1014_COB_ID_EMCY,
+        .attribute = ODA_SDO_RW | ODA_MB,
+        .dataLength = 4
+    },
+    .o_1017_producerHeartbeatTime = {
+        .dataOrig = &OD_PERSIST_COMM.x1017_producerHeartbeatTime,
+        .attribute = ODA_SDO_RW | ODA_MB,
+        .dataLength = 2
+    },
+    .o_1018_identity = {
+        {
+            .dataOrig = &OD_PERSIST_COMM.x1018_identity.highestSub_indexSupported,
+            .subIndex = 0,
+            .attribute = ODA_SDO_R,
+            .dataLength = 1
+        },
+        {
+            .dataOrig = &OD_PERSIST_COMM.x1018_identity.vendor_ID,
             .subIndex = 1,
             .attribute = ODA_SDO_R | ODA_MB,
             .dataLength = 4
         },
         {
-            .dataOrig = &OD_RAM.x1018_identity.productCode,
+            .dataOrig = &OD_PERSIST_COMM.x1018_identity.productCode,
             .subIndex = 2,
             .attribute = ODA_SDO_R | ODA_MB,
             .dataLength = 4
         },
         {
-            .dataOrig = &OD_RAM.x1018_identity.revisionNumber,
+            .dataOrig = &OD_PERSIST_COMM.x1018_identity.revisionNumber,
             .subIndex = 3,
             .attribute = ODA_SDO_R | ODA_MB,
             .dataLength = 4
         },
         {
-            .dataOrig = &OD_RAM.x1018_identity.serialNumber,
+            .dataOrig = &OD_PERSIST_COMM.x1018_identity.serialNumber,
             .subIndex = 4,
             .attribute = ODA_SDO_R | ODA_MB,
             .dataLength = 4
@@ -167,6 +228,16 @@ static CO_PROGMEM ODObjs_t ODObjs = {
             .attribute = ODA_SDO_R | ODA_TPDO | ODA_MB,
             .dataLength = 4
         }
+    },
+    .o_2000_nodeId = {
+        .dataOrig = &OD_PERSIST_COMM.x2000_nodeId,
+        .attribute = ODA_SDO_RW,
+        .dataLength = 1
+    },
+    .o_2001_canBitrate = {
+        .dataOrig = &OD_PERSIST_COMM.x2001_canBitrate,
+        .attribute = ODA_SDO_RW | ODA_MB,
+        .dataLength = 2
     },
     .o_2100_relayGroupCommand = {
         .dataOrig0 = &OD_RAM.x2100_relayGroupCommand_sub0,
@@ -253,10 +324,14 @@ static OD_ATTR_OD OD_entry_t ODList[] = {
     {0x1001, 0x01, ODT_VAR, &ODObjs.o_1001_errorRegister, NULL},
     {0x1008, 0x01, ODT_VAR, &ODObjs.o_1008_manufacturerDeviceName, NULL},
     {0x100A, 0x01, ODT_VAR, &ODObjs.o_100A_manufacturerSoftwareVersion, NULL},
+    {0x1010, 0x03, ODT_REC, &ODObjs.o_1010_storeParameters, NULL},
+    {0x1011, 0x03, ODT_REC, &ODObjs.o_1011_restoreDefaultParameters, NULL},
     {0x1014, 0x01, ODT_VAR, &ODObjs.o_1014_COB_ID_EMCY, NULL},
     {0x1017, 0x01, ODT_VAR, &ODObjs.o_1017_producerHeartbeatTime, NULL},
     {0x1018, 0x05, ODT_REC, &ODObjs.o_1018_identity, NULL},
     {0x1200, 0x03, ODT_REC, &ODObjs.o_1200_SDOServerParameter, NULL},
+    {0x2000, 0x01, ODT_VAR, &ODObjs.o_2000_nodeId, NULL},
+    {0x2001, 0x01, ODT_VAR, &ODObjs.o_2001_canBitrate, NULL},
     {0x2100, 0x39, ODT_ARR, &ODObjs.o_2100_relayGroupCommand, NULL},
     {0x2101, 0x39, ODT_ARR, &ODObjs.o_2101_relayGroupCommandEcho, NULL},
     {0x2110, 0x11, ODT_ARR, &ODObjs.o_2110_expanderCommand, NULL},

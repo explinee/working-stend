@@ -8,6 +8,7 @@
 #include "subprogram.h"
 #include "main.h"
 #include "periphery.h"
+#include "outputs.h"
 #include "CO_app_STM32.h"
 #include "OD.h"
 //***** Defines ***************************************************************
@@ -31,6 +32,7 @@ int main(void)
     canopenNode.HWInitFunction = CANopenHwInit;
     if (canopen_app_init(&canopenNode) == 0) {
         LinkStore_bind();
+        Outputs_bind();
         CANopen_mark_ready();
         while (1) {
             canopen_app_process();

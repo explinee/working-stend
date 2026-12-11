@@ -92,7 +92,7 @@ canopen_app_init(CANopenNodeSTM32* _canopenNodeSTM32) {
     CO_config_t* config_ptr = NULL;
 #ifdef CO_MULTIPLE_OD
     /* example usage of CO_MULTIPLE_OD (but still single OD here) */
-    CO_config_t co_config = {0};
+    static CO_config_t co_config = {0};
     OD_INIT_CONFIG(co_config); /* helper macro from OD.h */
     config_ptr = &co_config;
 #endif /* CO_MULTIPLE_OD */

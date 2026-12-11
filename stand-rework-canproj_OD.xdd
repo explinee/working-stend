@@ -104,6 +104,28 @@
               <UDINT />
             </q1:varDeclaration>
           </q1:struct>
+          <q1:struct name="Store parameters" uniqueID="UID_REC_1010">
+            <q1:varDeclaration name="Highest sub-index supported" uniqueID="UID_RECSUB_101000">
+              <USINT />
+            </q1:varDeclaration>
+            <q1:varDeclaration name="Save all parameters" uniqueID="UID_RECSUB_101001">
+              <UDINT />
+            </q1:varDeclaration>
+            <q1:varDeclaration name="Save communication parameters" uniqueID="UID_RECSUB_101002">
+              <UDINT />
+            </q1:varDeclaration>
+          </q1:struct>
+          <q1:struct name="Restore default parameters" uniqueID="UID_REC_1011">
+            <q1:varDeclaration name="Highest sub-index supported" uniqueID="UID_RECSUB_101100">
+              <USINT />
+            </q1:varDeclaration>
+            <q1:varDeclaration name="Restore all default parameters" uniqueID="UID_RECSUB_101101">
+              <UDINT />
+            </q1:varDeclaration>
+            <q1:varDeclaration name="Restore communication default parameters" uniqueID="UID_RECSUB_101102">
+              <UDINT />
+            </q1:varDeclaration>
+          </q1:struct>
         </q1:dataTypeList>
         <q1:parameterList>
           <q1:parameter uniqueID="UID_OBJ_1000">
@@ -112,6 +134,7 @@
             <UDINT />
             <q1:defaultValue value="0x00000000" />
             <q1:property name="CO_countLabel" value="NMT" />
+            <q1:property name="CO_storageGroup" value="PERSIST_COMM" />
           </q1:parameter>
           <q1:parameter uniqueID="UID_OBJ_1001">
             <description lang="en">* bit 7: manufacturer specific
@@ -130,11 +153,13 @@
             <label lang="en">Manufacturer device name</label>
             <STRING />
             <q1:defaultValue value="STAND" />
+            <q1:property name="CO_storageGroup" value="PERSIST_COMM" />
           </q1:parameter>
           <q1:parameter uniqueID="UID_OBJ_100A">
             <label lang="en">Manufacturer software version</label>
             <STRING />
             <q1:defaultValue value="1.0.0" />
+            <q1:property name="CO_storageGroup" value="PERSIST_COMM" />
           </q1:parameter>
           <q1:parameter uniqueID="UID_OBJ_1014" access="readWrite">
             <description lang="en">* bit 31: If set, EMCY does NOT exist / is NOT valid
@@ -143,12 +168,14 @@
             <UDINT />
             <q1:defaultValue value="$NODEID+0x80" />
             <q1:property name="CO_countLabel" value="EM_PROD" />
+            <q1:property name="CO_storageGroup" value="PERSIST_COMM" />
           </q1:parameter>
           <q1:parameter uniqueID="UID_OBJ_1017" access="readWrite">
             <description lang="en">Heartbeat producer time in ms (0 = disable transmission).</description>
             <UINT />
             <q1:defaultValue value="0x03e8" />
             <q1:property name="CO_countLabel" value="HB_PROD" />
+            <q1:property name="CO_storageGroup" value="PERSIST_COMM" />
           </q1:parameter>
           <q1:parameter uniqueID="UID_OBJ_1018">
             <description lang="en">* Vendor-ID, assigned by CiA
@@ -158,7 +185,7 @@
   * bit 0-15: Minor revision num. (CANopen behavior has not changed)
 * Serial number, manufacturer specific</description>
             <q1:dataTypeIDRef uniqueIDRef="UID_REC_1018" />
-            <q1:property name="CO_countLabel" value="HB-PROD" />
+            <q1:property name="CO_storageGroup" value="PERSIST_COMM" />
           </q1:parameter>
           <q1:parameter uniqueID="UID_SUB_101800">
             <label lang="en">Highest sub-index supported</label>
@@ -207,6 +234,66 @@
             <UDINT />
             <q1:defaultValue value="$NODEID+0x580" />
           </q1:parameter>
+          <q1:parameter uniqueID="UID_OBJ_1010">
+            <label lang="en">Store parameters</label>
+            <description lang="en">Write 0x65766173 ('save') to sub-index 1 or 2 to store the communication block. The read value 1 means the device stores parameters on command.</description>
+            <q1:dataTypeIDRef uniqueIDRef="UID_REC_1010" />
+          </q1:parameter>
+          <q1:parameter uniqueID="UID_SUB_101000">
+            <label lang="en">Highest sub-index supported</label>
+            <USINT />
+            <q1:defaultValue value="2" />
+          </q1:parameter>
+          <q1:parameter uniqueID="UID_SUB_101001" access="readWrite">
+            <label lang="en">Save all parameters</label>
+            <UDINT />
+            <q1:defaultValue value="1" />
+          </q1:parameter>
+          <q1:parameter uniqueID="UID_SUB_101002" access="readWrite">
+            <label lang="en">Save communication parameters</label>
+            <UDINT />
+            <q1:defaultValue value="1" />
+          </q1:parameter>
+          <q1:parameter uniqueID="UID_OBJ_1011">
+            <label lang="en">Restore default parameters</label>
+            <description lang="en">Write 0x64616F6C ('load') to sub-index 1 or 2. The stored node-ID and bitrate return after NMT reset.</description>
+            <q1:dataTypeIDRef uniqueIDRef="UID_REC_1011" />
+          </q1:parameter>
+          <q1:parameter uniqueID="UID_SUB_101100">
+            <label lang="en">Highest sub-index supported</label>
+            <USINT />
+            <q1:defaultValue value="2" />
+          </q1:parameter>
+          <q1:parameter uniqueID="UID_SUB_101101" access="readWrite">
+            <label lang="en">Restore all default parameters</label>
+            <UDINT />
+            <q1:defaultValue value="1" />
+          </q1:parameter>
+          <q1:parameter uniqueID="UID_SUB_101102" access="readWrite">
+            <label lang="en">Restore communication default parameters</label>
+            <UDINT />
+            <q1:defaultValue value="1" />
+          </q1:parameter>
+          <q1:parameter uniqueID="UID_OBJ_2000" access="readWrite">
+            <label lang="en">Node-ID</label>
+            <description lang="en">CANopen node-ID, 1..127. Stored immediately and applied after NMT reset.</description>
+            <USINT />
+            <q1:defaultValue value="1" />
+            <q1:allowedValues>
+              <q1:range>
+                <q1:minValue value="1" />
+                <q1:maxValue value="127" />
+              </q1:range>
+            </q1:allowedValues>
+            <q1:property name="CO_storageGroup" value="PERSIST_COMM" />
+          </q1:parameter>
+          <q1:parameter uniqueID="UID_OBJ_2001" access="readWrite">
+            <label lang="en">CAN bitrate</label>
+            <description lang="en">Bitrate in kbit/s. Allowed values: 20, 50, 100, 125, 250, 500, 1000. Stored immediately and applied after NMT reset.</description>
+            <UINT />
+            <q1:defaultValue value="125" />
+            <q1:property name="CO_storageGroup" value="PERSIST_COMM" />
+          </q1:parameter>
           <q1:parameter uniqueID="UID_OBJ_2100">
             <label lang="en">RelayGroupCommand</label>
             <q1:dataTypeIDRef uniqueIDRef="UID_ARR_2100" />
@@ -220,281 +307,617 @@
             <label lang="en">K1-K19</label>
             <USINT />
             <q1:defaultValue value="0x00" />
+            <q1:allowedValues>
+              <q1:range>
+                <q1:minValue value="0" />
+                <q1:maxValue value="1" />
+              </q1:range>
+            </q1:allowedValues>
           </q1:parameter>
           <q1:parameter uniqueID="UID_SUB_210002" access="readWrite">
             <label lang="en">K20-K25</label>
             <USINT />
             <q1:defaultValue value="0x00" />
+            <q1:allowedValues>
+              <q1:range>
+                <q1:minValue value="0" />
+                <q1:maxValue value="1" />
+              </q1:range>
+            </q1:allowedValues>
           </q1:parameter>
           <q1:parameter uniqueID="UID_SUB_210003" access="readWrite">
             <label lang="en">K26-K27</label>
             <USINT />
             <q1:defaultValue value="0x00" />
+            <q1:allowedValues>
+              <q1:range>
+                <q1:minValue value="0" />
+                <q1:maxValue value="1" />
+              </q1:range>
+            </q1:allowedValues>
           </q1:parameter>
           <q1:parameter uniqueID="UID_SUB_210004" access="readWrite">
             <label lang="en">K28</label>
             <USINT />
             <q1:defaultValue value="0x00" />
+            <q1:allowedValues>
+              <q1:range>
+                <q1:minValue value="0" />
+                <q1:maxValue value="1" />
+              </q1:range>
+            </q1:allowedValues>
           </q1:parameter>
           <q1:parameter uniqueID="UID_SUB_210005" access="readWrite">
             <label lang="en">K29/K35</label>
             <USINT />
             <q1:defaultValue value="0x00" />
+            <q1:allowedValues>
+              <q1:range>
+                <q1:minValue value="0" />
+                <q1:maxValue value="1" />
+              </q1:range>
+            </q1:allowedValues>
           </q1:parameter>
           <q1:parameter uniqueID="UID_SUB_210006" access="readWrite">
             <label lang="en">K30/K36</label>
             <USINT />
             <q1:defaultValue value="0x00" />
+            <q1:allowedValues>
+              <q1:range>
+                <q1:minValue value="0" />
+                <q1:maxValue value="1" />
+              </q1:range>
+            </q1:allowedValues>
           </q1:parameter>
           <q1:parameter uniqueID="UID_SUB_210007" access="readWrite">
             <label lang="en">K31/K37</label>
             <USINT />
             <q1:defaultValue value="0x00" />
+            <q1:allowedValues>
+              <q1:range>
+                <q1:minValue value="0" />
+                <q1:maxValue value="1" />
+              </q1:range>
+            </q1:allowedValues>
           </q1:parameter>
           <q1:parameter uniqueID="UID_SUB_210008" access="readWrite">
             <label lang="en">K32/K38</label>
             <USINT />
             <q1:defaultValue value="0x00" />
+            <q1:allowedValues>
+              <q1:range>
+                <q1:minValue value="0" />
+                <q1:maxValue value="1" />
+              </q1:range>
+            </q1:allowedValues>
           </q1:parameter>
           <q1:parameter uniqueID="UID_SUB_210009" access="readWrite">
             <label lang="en">K33/K39</label>
             <USINT />
             <q1:defaultValue value="0x00" />
+            <q1:allowedValues>
+              <q1:range>
+                <q1:minValue value="0" />
+                <q1:maxValue value="1" />
+              </q1:range>
+            </q1:allowedValues>
           </q1:parameter>
           <q1:parameter uniqueID="UID_SUB_21000A" access="readWrite">
             <label lang="en">K34/K40</label>
             <USINT />
             <q1:defaultValue value="0x00" />
+            <q1:allowedValues>
+              <q1:range>
+                <q1:minValue value="0" />
+                <q1:maxValue value="1" />
+              </q1:range>
+            </q1:allowedValues>
           </q1:parameter>
           <q1:parameter uniqueID="UID_SUB_21000B" access="readWrite">
             <label lang="en">K41</label>
             <USINT />
             <q1:defaultValue value="0x00" />
+            <q1:allowedValues>
+              <q1:range>
+                <q1:minValue value="0" />
+                <q1:maxValue value="1" />
+              </q1:range>
+            </q1:allowedValues>
           </q1:parameter>
           <q1:parameter uniqueID="UID_SUB_21000C" access="readWrite">
             <label lang="en">K42</label>
             <USINT />
             <q1:defaultValue value="0x00" />
+            <q1:allowedValues>
+              <q1:range>
+                <q1:minValue value="0" />
+                <q1:maxValue value="1" />
+              </q1:range>
+            </q1:allowedValues>
           </q1:parameter>
           <q1:parameter uniqueID="UID_SUB_21000D" access="readWrite">
             <label lang="en">K43</label>
             <USINT />
             <q1:defaultValue value="0x00" />
+            <q1:allowedValues>
+              <q1:range>
+                <q1:minValue value="0" />
+                <q1:maxValue value="1" />
+              </q1:range>
+            </q1:allowedValues>
           </q1:parameter>
           <q1:parameter uniqueID="UID_SUB_21000E" access="readWrite">
             <label lang="en">K44</label>
             <USINT />
             <q1:defaultValue value="0x00" />
+            <q1:allowedValues>
+              <q1:range>
+                <q1:minValue value="0" />
+                <q1:maxValue value="1" />
+              </q1:range>
+            </q1:allowedValues>
           </q1:parameter>
           <q1:parameter uniqueID="UID_SUB_21000F" access="readWrite">
             <label lang="en">K45</label>
             <USINT />
             <q1:defaultValue value="0x00" />
+            <q1:allowedValues>
+              <q1:range>
+                <q1:minValue value="0" />
+                <q1:maxValue value="1" />
+              </q1:range>
+            </q1:allowedValues>
           </q1:parameter>
           <q1:parameter uniqueID="UID_SUB_210010" access="readWrite">
             <label lang="en">K46</label>
             <USINT />
             <q1:defaultValue value="0x00" />
+            <q1:allowedValues>
+              <q1:range>
+                <q1:minValue value="0" />
+                <q1:maxValue value="1" />
+              </q1:range>
+            </q1:allowedValues>
           </q1:parameter>
           <q1:parameter uniqueID="UID_SUB_210011" access="readWrite">
             <label lang="en">K47</label>
             <USINT />
             <q1:defaultValue value="0x00" />
+            <q1:allowedValues>
+              <q1:range>
+                <q1:minValue value="0" />
+                <q1:maxValue value="1" />
+              </q1:range>
+            </q1:allowedValues>
           </q1:parameter>
           <q1:parameter uniqueID="UID_SUB_210012" access="readWrite">
             <label lang="en">K48</label>
             <USINT />
             <q1:defaultValue value="0x00" />
+            <q1:allowedValues>
+              <q1:range>
+                <q1:minValue value="0" />
+                <q1:maxValue value="1" />
+              </q1:range>
+            </q1:allowedValues>
           </q1:parameter>
           <q1:parameter uniqueID="UID_SUB_210013" access="readWrite">
             <label lang="en">K49</label>
             <USINT />
             <q1:defaultValue value="0x00" />
+            <q1:allowedValues>
+              <q1:range>
+                <q1:minValue value="0" />
+                <q1:maxValue value="1" />
+              </q1:range>
+            </q1:allowedValues>
           </q1:parameter>
           <q1:parameter uniqueID="UID_SUB_210014" access="readWrite">
             <label lang="en">K50</label>
             <USINT />
             <q1:defaultValue value="0x00" />
+            <q1:allowedValues>
+              <q1:range>
+                <q1:minValue value="0" />
+                <q1:maxValue value="1" />
+              </q1:range>
+            </q1:allowedValues>
           </q1:parameter>
           <q1:parameter uniqueID="UID_SUB_210015" access="readWrite">
             <label lang="en">K51</label>
             <USINT />
             <q1:defaultValue value="0x00" />
+            <q1:allowedValues>
+              <q1:range>
+                <q1:minValue value="0" />
+                <q1:maxValue value="1" />
+              </q1:range>
+            </q1:allowedValues>
           </q1:parameter>
           <q1:parameter uniqueID="UID_SUB_210016" access="readWrite">
             <label lang="en">K52</label>
             <USINT />
             <q1:defaultValue value="0x00" />
+            <q1:allowedValues>
+              <q1:range>
+                <q1:minValue value="0" />
+                <q1:maxValue value="1" />
+              </q1:range>
+            </q1:allowedValues>
           </q1:parameter>
           <q1:parameter uniqueID="UID_SUB_210017" access="readWrite">
             <label lang="en">K53</label>
             <USINT />
             <q1:defaultValue value="0x00" />
+            <q1:allowedValues>
+              <q1:range>
+                <q1:minValue value="0" />
+                <q1:maxValue value="1" />
+              </q1:range>
+            </q1:allowedValues>
           </q1:parameter>
           <q1:parameter uniqueID="UID_SUB_210018" access="readWrite">
             <label lang="en">K54</label>
             <USINT />
             <q1:defaultValue value="0x00" />
+            <q1:allowedValues>
+              <q1:range>
+                <q1:minValue value="0" />
+                <q1:maxValue value="1" />
+              </q1:range>
+            </q1:allowedValues>
           </q1:parameter>
           <q1:parameter uniqueID="UID_SUB_210019" access="readWrite">
             <label lang="en">K55</label>
             <USINT />
             <q1:defaultValue value="0x00" />
+            <q1:allowedValues>
+              <q1:range>
+                <q1:minValue value="0" />
+                <q1:maxValue value="1" />
+              </q1:range>
+            </q1:allowedValues>
           </q1:parameter>
           <q1:parameter uniqueID="UID_SUB_21001A" access="readWrite">
             <label lang="en">K56</label>
             <USINT />
             <q1:defaultValue value="0x00" />
+            <q1:allowedValues>
+              <q1:range>
+                <q1:minValue value="0" />
+                <q1:maxValue value="1" />
+              </q1:range>
+            </q1:allowedValues>
           </q1:parameter>
           <q1:parameter uniqueID="UID_SUB_21001B" access="readWrite">
             <label lang="en">K57</label>
             <USINT />
             <q1:defaultValue value="0x00" />
+            <q1:allowedValues>
+              <q1:range>
+                <q1:minValue value="0" />
+                <q1:maxValue value="1" />
+              </q1:range>
+            </q1:allowedValues>
           </q1:parameter>
           <q1:parameter uniqueID="UID_SUB_21001C" access="readWrite">
             <label lang="en">K58</label>
             <USINT />
             <q1:defaultValue value="0x00" />
+            <q1:allowedValues>
+              <q1:range>
+                <q1:minValue value="0" />
+                <q1:maxValue value="1" />
+              </q1:range>
+            </q1:allowedValues>
           </q1:parameter>
           <q1:parameter uniqueID="UID_SUB_21001D" access="readWrite">
             <label lang="en">K59</label>
             <USINT />
             <q1:defaultValue value="0x00" />
+            <q1:allowedValues>
+              <q1:range>
+                <q1:minValue value="0" />
+                <q1:maxValue value="1" />
+              </q1:range>
+            </q1:allowedValues>
           </q1:parameter>
           <q1:parameter uniqueID="UID_SUB_21001E" access="readWrite">
             <label lang="en">K60</label>
             <USINT />
             <q1:defaultValue value="0x00" />
+            <q1:allowedValues>
+              <q1:range>
+                <q1:minValue value="0" />
+                <q1:maxValue value="1" />
+              </q1:range>
+            </q1:allowedValues>
           </q1:parameter>
           <q1:parameter uniqueID="UID_SUB_21001F" access="readWrite">
             <label lang="en">K61</label>
             <USINT />
             <q1:defaultValue value="0x00" />
+            <q1:allowedValues>
+              <q1:range>
+                <q1:minValue value="0" />
+                <q1:maxValue value="1" />
+              </q1:range>
+            </q1:allowedValues>
           </q1:parameter>
           <q1:parameter uniqueID="UID_SUB_210020" access="readWrite">
             <label lang="en">K62</label>
             <USINT />
             <q1:defaultValue value="0x00" />
+            <q1:allowedValues>
+              <q1:range>
+                <q1:minValue value="0" />
+                <q1:maxValue value="1" />
+              </q1:range>
+            </q1:allowedValues>
           </q1:parameter>
           <q1:parameter uniqueID="UID_SUB_210021" access="readWrite">
             <label lang="en">K63</label>
             <USINT />
             <q1:defaultValue value="0x00" />
+            <q1:allowedValues>
+              <q1:range>
+                <q1:minValue value="0" />
+                <q1:maxValue value="1" />
+              </q1:range>
+            </q1:allowedValues>
           </q1:parameter>
           <q1:parameter uniqueID="UID_SUB_210022" access="readWrite">
             <label lang="en">K64</label>
             <USINT />
             <q1:defaultValue value="0x00" />
+            <q1:allowedValues>
+              <q1:range>
+                <q1:minValue value="0" />
+                <q1:maxValue value="1" />
+              </q1:range>
+            </q1:allowedValues>
           </q1:parameter>
           <q1:parameter uniqueID="UID_SUB_210023" access="readWrite">
             <label lang="en">K65</label>
             <USINT />
             <q1:defaultValue value="0x00" />
+            <q1:allowedValues>
+              <q1:range>
+                <q1:minValue value="0" />
+                <q1:maxValue value="1" />
+              </q1:range>
+            </q1:allowedValues>
           </q1:parameter>
           <q1:parameter uniqueID="UID_SUB_210024" access="readWrite">
             <label lang="en">K66</label>
             <USINT />
             <q1:defaultValue value="0x00" />
+            <q1:allowedValues>
+              <q1:range>
+                <q1:minValue value="0" />
+                <q1:maxValue value="1" />
+              </q1:range>
+            </q1:allowedValues>
           </q1:parameter>
           <q1:parameter uniqueID="UID_SUB_210025" access="readWrite">
             <label lang="en">K67</label>
             <USINT />
             <q1:defaultValue value="0x00" />
+            <q1:allowedValues>
+              <q1:range>
+                <q1:minValue value="0" />
+                <q1:maxValue value="1" />
+              </q1:range>
+            </q1:allowedValues>
           </q1:parameter>
           <q1:parameter uniqueID="UID_SUB_210026" access="readWrite">
             <label lang="en">K68</label>
             <USINT />
             <q1:defaultValue value="0x00" />
+            <q1:allowedValues>
+              <q1:range>
+                <q1:minValue value="0" />
+                <q1:maxValue value="1" />
+              </q1:range>
+            </q1:allowedValues>
           </q1:parameter>
           <q1:parameter uniqueID="UID_SUB_210027" access="readWrite">
             <label lang="en">K69</label>
             <USINT />
             <q1:defaultValue value="0x00" />
+            <q1:allowedValues>
+              <q1:range>
+                <q1:minValue value="0" />
+                <q1:maxValue value="1" />
+              </q1:range>
+            </q1:allowedValues>
           </q1:parameter>
           <q1:parameter uniqueID="UID_SUB_210028" access="readWrite">
             <label lang="en">K70</label>
             <USINT />
             <q1:defaultValue value="0x00" />
+            <q1:allowedValues>
+              <q1:range>
+                <q1:minValue value="0" />
+                <q1:maxValue value="1" />
+              </q1:range>
+            </q1:allowedValues>
           </q1:parameter>
           <q1:parameter uniqueID="UID_SUB_210029" access="readWrite">
             <label lang="en">K71</label>
             <USINT />
             <q1:defaultValue value="0x00" />
+            <q1:allowedValues>
+              <q1:range>
+                <q1:minValue value="0" />
+                <q1:maxValue value="1" />
+              </q1:range>
+            </q1:allowedValues>
           </q1:parameter>
           <q1:parameter uniqueID="UID_SUB_21002A" access="readWrite">
             <label lang="en">K72</label>
             <USINT />
             <q1:defaultValue value="0x00" />
+            <q1:allowedValues>
+              <q1:range>
+                <q1:minValue value="0" />
+                <q1:maxValue value="1" />
+              </q1:range>
+            </q1:allowedValues>
           </q1:parameter>
           <q1:parameter uniqueID="UID_SUB_21002B" access="readWrite">
             <label lang="en">K73</label>
             <USINT />
             <q1:defaultValue value="0x00" />
+            <q1:allowedValues>
+              <q1:range>
+                <q1:minValue value="0" />
+                <q1:maxValue value="1" />
+              </q1:range>
+            </q1:allowedValues>
           </q1:parameter>
           <q1:parameter uniqueID="UID_SUB_21002C" access="readWrite">
             <label lang="en">K74</label>
             <USINT />
             <q1:defaultValue value="0x00" />
+            <q1:allowedValues>
+              <q1:range>
+                <q1:minValue value="0" />
+                <q1:maxValue value="1" />
+              </q1:range>
+            </q1:allowedValues>
           </q1:parameter>
           <q1:parameter uniqueID="UID_SUB_21002D" access="readWrite">
             <label lang="en">K75</label>
             <USINT />
             <q1:defaultValue value="0x00" />
+            <q1:allowedValues>
+              <q1:range>
+                <q1:minValue value="0" />
+                <q1:maxValue value="1" />
+              </q1:range>
+            </q1:allowedValues>
           </q1:parameter>
           <q1:parameter uniqueID="UID_SUB_21002E" access="readWrite">
             <label lang="en">K76</label>
             <USINT />
             <q1:defaultValue value="0x00" />
+            <q1:allowedValues>
+              <q1:range>
+                <q1:minValue value="0" />
+                <q1:maxValue value="1" />
+              </q1:range>
+            </q1:allowedValues>
           </q1:parameter>
           <q1:parameter uniqueID="UID_SUB_21002F" access="readWrite">
             <label lang="en">K77</label>
             <USINT />
             <q1:defaultValue value="0x00" />
+            <q1:allowedValues>
+              <q1:range>
+                <q1:minValue value="0" />
+                <q1:maxValue value="1" />
+              </q1:range>
+            </q1:allowedValues>
           </q1:parameter>
           <q1:parameter uniqueID="UID_SUB_210030" access="readWrite">
             <label lang="en">K78</label>
             <USINT />
             <q1:defaultValue value="0x00" />
+            <q1:allowedValues>
+              <q1:range>
+                <q1:minValue value="0" />
+                <q1:maxValue value="1" />
+              </q1:range>
+            </q1:allowedValues>
           </q1:parameter>
           <q1:parameter uniqueID="UID_SUB_210031" access="readWrite">
             <label lang="en">K79</label>
             <USINT />
             <q1:defaultValue value="0x00" />
+            <q1:allowedValues>
+              <q1:range>
+                <q1:minValue value="0" />
+                <q1:maxValue value="1" />
+              </q1:range>
+            </q1:allowedValues>
           </q1:parameter>
           <q1:parameter uniqueID="UID_SUB_210032" access="readWrite">
             <label lang="en">K80</label>
             <USINT />
             <q1:defaultValue value="0x00" />
+            <q1:allowedValues>
+              <q1:range>
+                <q1:minValue value="0" />
+                <q1:maxValue value="1" />
+              </q1:range>
+            </q1:allowedValues>
           </q1:parameter>
           <q1:parameter uniqueID="UID_SUB_210033" access="readWrite">
             <label lang="en">K81</label>
             <USINT />
             <q1:defaultValue value="0x00" />
+            <q1:allowedValues>
+              <q1:range>
+                <q1:minValue value="0" />
+                <q1:maxValue value="1" />
+              </q1:range>
+            </q1:allowedValues>
           </q1:parameter>
           <q1:parameter uniqueID="UID_SUB_210034" access="readWrite">
             <label lang="en">K82</label>
             <USINT />
             <q1:defaultValue value="0x00" />
+            <q1:allowedValues>
+              <q1:range>
+                <q1:minValue value="0" />
+                <q1:maxValue value="1" />
+              </q1:range>
+            </q1:allowedValues>
           </q1:parameter>
           <q1:parameter uniqueID="UID_SUB_210035" access="readWrite">
             <label lang="en">K83</label>
             <USINT />
             <q1:defaultValue value="0x00" />
+            <q1:allowedValues>
+              <q1:range>
+                <q1:minValue value="0" />
+                <q1:maxValue value="1" />
+              </q1:range>
+            </q1:allowedValues>
           </q1:parameter>
           <q1:parameter uniqueID="UID_SUB_210036" access="readWrite">
             <label lang="en">K84</label>
             <USINT />
             <q1:defaultValue value="0x00" />
+            <q1:allowedValues>
+              <q1:range>
+                <q1:minValue value="0" />
+                <q1:maxValue value="1" />
+              </q1:range>
+            </q1:allowedValues>
           </q1:parameter>
           <q1:parameter uniqueID="UID_SUB_210037" access="readWrite">
             <label lang="en">K85</label>
             <USINT />
             <q1:defaultValue value="0x00" />
+            <q1:allowedValues>
+              <q1:range>
+                <q1:minValue value="0" />
+                <q1:maxValue value="1" />
+              </q1:range>
+            </q1:allowedValues>
           </q1:parameter>
           <q1:parameter uniqueID="UID_SUB_210038" access="readWrite">
             <label lang="en">K86</label>
             <USINT />
             <q1:defaultValue value="0x00" />
+            <q1:allowedValues>
+              <q1:range>
+                <q1:minValue value="0" />
+                <q1:maxValue value="1" />
+              </q1:range>
+            </q1:allowedValues>
           </q1:parameter>
           <q1:parameter uniqueID="UID_OBJ_2101">
             <label lang="en">RelayGroupCommandEcho</label>
@@ -505,282 +928,282 @@
             <USINT />
             <q1:defaultValue value="0x38" />
           </q1:parameter>
-          <q1:parameter uniqueID="UID_SUB_210101">
+          <q1:parameter uniqueID="UID_SUB_210101" access="read">
             <label lang="en">K1-K19</label>
             <USINT />
             <q1:defaultValue value="0x00" />
           </q1:parameter>
-          <q1:parameter uniqueID="UID_SUB_210102">
+          <q1:parameter uniqueID="UID_SUB_210102" access="read">
             <label lang="en">K20-K25</label>
             <USINT />
             <q1:defaultValue value="0x00" />
           </q1:parameter>
-          <q1:parameter uniqueID="UID_SUB_210103">
+          <q1:parameter uniqueID="UID_SUB_210103" access="read">
             <label lang="en">K26-K27</label>
             <USINT />
             <q1:defaultValue value="0x00" />
           </q1:parameter>
-          <q1:parameter uniqueID="UID_SUB_210104">
+          <q1:parameter uniqueID="UID_SUB_210104" access="read">
             <label lang="en">K28</label>
             <USINT />
             <q1:defaultValue value="0x00" />
           </q1:parameter>
-          <q1:parameter uniqueID="UID_SUB_210105">
+          <q1:parameter uniqueID="UID_SUB_210105" access="read">
             <label lang="en">K29/K35</label>
             <USINT />
             <q1:defaultValue value="0x00" />
           </q1:parameter>
-          <q1:parameter uniqueID="UID_SUB_210106">
+          <q1:parameter uniqueID="UID_SUB_210106" access="read">
             <label lang="en">K30/K36</label>
             <USINT />
             <q1:defaultValue value="0x00" />
           </q1:parameter>
-          <q1:parameter uniqueID="UID_SUB_210107">
+          <q1:parameter uniqueID="UID_SUB_210107" access="read">
             <label lang="en">K31/K37</label>
             <USINT />
             <q1:defaultValue value="0x00" />
           </q1:parameter>
-          <q1:parameter uniqueID="UID_SUB_210108">
+          <q1:parameter uniqueID="UID_SUB_210108" access="read">
             <label lang="en">K32/K38</label>
             <USINT />
             <q1:defaultValue value="0x00" />
           </q1:parameter>
-          <q1:parameter uniqueID="UID_SUB_210109">
+          <q1:parameter uniqueID="UID_SUB_210109" access="read">
             <label lang="en">K33/K39</label>
             <USINT />
             <q1:defaultValue value="0x00" />
           </q1:parameter>
-          <q1:parameter uniqueID="UID_SUB_21010A">
+          <q1:parameter uniqueID="UID_SUB_21010A" access="read">
             <label lang="en">K34/K40</label>
             <USINT />
             <q1:defaultValue value="0x00" />
           </q1:parameter>
-          <q1:parameter uniqueID="UID_SUB_21010B">
+          <q1:parameter uniqueID="UID_SUB_21010B" access="read">
             <label lang="en">K41</label>
             <USINT />
             <q1:defaultValue value="0x00" />
           </q1:parameter>
-          <q1:parameter uniqueID="UID_SUB_21010C">
+          <q1:parameter uniqueID="UID_SUB_21010C" access="read">
             <label lang="en">K42</label>
             <USINT />
             <q1:defaultValue value="0x00" />
           </q1:parameter>
-          <q1:parameter uniqueID="UID_SUB_21010D">
+          <q1:parameter uniqueID="UID_SUB_21010D" access="read">
             <label lang="en">K43</label>
             <USINT />
             <q1:defaultValue value="0x00" />
           </q1:parameter>
-          <q1:parameter uniqueID="UID_SUB_21010E">
+          <q1:parameter uniqueID="UID_SUB_21010E" access="read">
             <label lang="en">K44</label>
             <USINT />
             <q1:defaultValue value="0x00" />
           </q1:parameter>
-          <q1:parameter uniqueID="UID_SUB_21010F">
+          <q1:parameter uniqueID="UID_SUB_21010F" access="read">
             <label lang="en">K45</label>
             <USINT />
             <q1:defaultValue value="0x00" />
           </q1:parameter>
-          <q1:parameter uniqueID="UID_SUB_210110">
+          <q1:parameter uniqueID="UID_SUB_210110" access="read">
             <label lang="en">K46</label>
             <USINT />
             <q1:defaultValue value="0x00" />
           </q1:parameter>
-          <q1:parameter uniqueID="UID_SUB_210111">
+          <q1:parameter uniqueID="UID_SUB_210111" access="read">
             <label lang="en">K47</label>
             <USINT />
             <q1:defaultValue value="0x00" />
           </q1:parameter>
-          <q1:parameter uniqueID="UID_SUB_210112">
+          <q1:parameter uniqueID="UID_SUB_210112" access="read">
             <label lang="en">K48</label>
             <USINT />
             <q1:defaultValue value="0x00" />
           </q1:parameter>
-          <q1:parameter uniqueID="UID_SUB_210113">
+          <q1:parameter uniqueID="UID_SUB_210113" access="read">
             <label lang="en">K49</label>
             <USINT />
             <q1:defaultValue value="0x00" />
           </q1:parameter>
-          <q1:parameter uniqueID="UID_SUB_210114">
+          <q1:parameter uniqueID="UID_SUB_210114" access="read">
             <label lang="en">K50</label>
             <USINT />
             <q1:defaultValue value="0x00" />
           </q1:parameter>
-          <q1:parameter uniqueID="UID_SUB_210115">
+          <q1:parameter uniqueID="UID_SUB_210115" access="read">
             <label lang="en">K51</label>
             <USINT />
             <q1:defaultValue value="0x00" />
           </q1:parameter>
-          <q1:parameter uniqueID="UID_SUB_210116">
+          <q1:parameter uniqueID="UID_SUB_210116" access="read">
             <label lang="en">K52</label>
             <USINT />
             <q1:defaultValue value="0x00" />
           </q1:parameter>
-          <q1:parameter uniqueID="UID_SUB_210117">
+          <q1:parameter uniqueID="UID_SUB_210117" access="read">
             <label lang="en">K53</label>
             <USINT />
             <q1:defaultValue value="0x00" />
           </q1:parameter>
-          <q1:parameter uniqueID="UID_SUB_210118">
+          <q1:parameter uniqueID="UID_SUB_210118" access="read">
             <label lang="en">K54</label>
             <USINT />
             <q1:defaultValue value="0x00" />
           </q1:parameter>
-          <q1:parameter uniqueID="UID_SUB_210119">
+          <q1:parameter uniqueID="UID_SUB_210119" access="read">
             <label lang="en">K55</label>
             <USINT />
             <q1:defaultValue value="0x00" />
           </q1:parameter>
-          <q1:parameter uniqueID="UID_SUB_21011A">
+          <q1:parameter uniqueID="UID_SUB_21011A" access="read">
             <label lang="en">K56</label>
             <USINT />
             <q1:defaultValue value="0x00" />
           </q1:parameter>
-          <q1:parameter uniqueID="UID_SUB_21011B">
+          <q1:parameter uniqueID="UID_SUB_21011B" access="read">
             <label lang="en">K57</label>
             <USINT />
             <q1:defaultValue value="0x00" />
           </q1:parameter>
-          <q1:parameter uniqueID="UID_SUB_21011C">
+          <q1:parameter uniqueID="UID_SUB_21011C" access="read">
             <label lang="en">K58</label>
             <USINT />
             <q1:defaultValue value="0x00" />
           </q1:parameter>
-          <q1:parameter uniqueID="UID_SUB_21011D">
+          <q1:parameter uniqueID="UID_SUB_21011D" access="read">
             <label lang="en">K59</label>
             <USINT />
             <q1:defaultValue value="0x00" />
           </q1:parameter>
-          <q1:parameter uniqueID="UID_SUB_21011E">
+          <q1:parameter uniqueID="UID_SUB_21011E" access="read">
             <label lang="en">K60</label>
             <USINT />
             <q1:defaultValue value="0x00" />
           </q1:parameter>
-          <q1:parameter uniqueID="UID_SUB_21011F">
+          <q1:parameter uniqueID="UID_SUB_21011F" access="read">
             <label lang="en">K61</label>
             <USINT />
             <q1:defaultValue value="0x00" />
           </q1:parameter>
-          <q1:parameter uniqueID="UID_SUB_210120">
+          <q1:parameter uniqueID="UID_SUB_210120" access="read">
             <label lang="en">K62</label>
             <USINT />
             <q1:defaultValue value="0x00" />
           </q1:parameter>
-          <q1:parameter uniqueID="UID_SUB_210121">
+          <q1:parameter uniqueID="UID_SUB_210121" access="read">
             <label lang="en">K63</label>
             <USINT />
             <q1:defaultValue value="0x00" />
           </q1:parameter>
-          <q1:parameter uniqueID="UID_SUB_210122">
+          <q1:parameter uniqueID="UID_SUB_210122" access="read">
             <label lang="en">K64</label>
             <USINT />
             <q1:defaultValue value="0x00" />
           </q1:parameter>
-          <q1:parameter uniqueID="UID_SUB_210123">
+          <q1:parameter uniqueID="UID_SUB_210123" access="read">
             <label lang="en">K65</label>
             <USINT />
             <q1:defaultValue value="0x00" />
           </q1:parameter>
-          <q1:parameter uniqueID="UID_SUB_210124">
+          <q1:parameter uniqueID="UID_SUB_210124" access="read">
             <label lang="en">K66</label>
             <USINT />
             <q1:defaultValue value="0x00" />
           </q1:parameter>
-          <q1:parameter uniqueID="UID_SUB_210125">
+          <q1:parameter uniqueID="UID_SUB_210125" access="read">
             <label lang="en">K67</label>
             <USINT />
             <q1:defaultValue value="0x00" />
           </q1:parameter>
-          <q1:parameter uniqueID="UID_SUB_210126">
+          <q1:parameter uniqueID="UID_SUB_210126" access="read">
             <label lang="en">K68</label>
             <USINT />
             <q1:defaultValue value="0x00" />
           </q1:parameter>
-          <q1:parameter uniqueID="UID_SUB_210127">
+          <q1:parameter uniqueID="UID_SUB_210127" access="read">
             <label lang="en">K69</label>
             <USINT />
             <q1:defaultValue value="0x00" />
           </q1:parameter>
-          <q1:parameter uniqueID="UID_SUB_210128">
+          <q1:parameter uniqueID="UID_SUB_210128" access="read">
             <label lang="en">K70</label>
             <USINT />
             <q1:defaultValue value="0x00" />
           </q1:parameter>
-          <q1:parameter uniqueID="UID_SUB_210129">
+          <q1:parameter uniqueID="UID_SUB_210129" access="read">
             <label lang="en">K71</label>
             <USINT />
             <q1:defaultValue value="0x00" />
           </q1:parameter>
-          <q1:parameter uniqueID="UID_SUB_21012A">
+          <q1:parameter uniqueID="UID_SUB_21012A" access="read">
             <label lang="en">K72</label>
             <USINT />
             <q1:defaultValue value="0x00" />
           </q1:parameter>
-          <q1:parameter uniqueID="UID_SUB_21012B">
+          <q1:parameter uniqueID="UID_SUB_21012B" access="read">
             <label lang="en">K73</label>
             <USINT />
             <q1:defaultValue value="0x00" />
           </q1:parameter>
-          <q1:parameter uniqueID="UID_SUB_21012C">
+          <q1:parameter uniqueID="UID_SUB_21012C" access="read">
             <label lang="en">K74</label>
             <USINT />
             <q1:defaultValue value="0x00" />
           </q1:parameter>
-          <q1:parameter uniqueID="UID_SUB_21012D">
+          <q1:parameter uniqueID="UID_SUB_21012D" access="read">
             <label lang="en">K75</label>
             <USINT />
             <q1:defaultValue value="0x00" />
           </q1:parameter>
-          <q1:parameter uniqueID="UID_SUB_21012E">
+          <q1:parameter uniqueID="UID_SUB_21012E" access="read">
             <label lang="en">K76</label>
             <USINT />
             <q1:defaultValue value="0x00" />
           </q1:parameter>
-          <q1:parameter uniqueID="UID_SUB_21012F">
+          <q1:parameter uniqueID="UID_SUB_21012F" access="read">
             <label lang="en">K77</label>
             <USINT />
             <q1:defaultValue value="0x00" />
           </q1:parameter>
-          <q1:parameter uniqueID="UID_SUB_210130">
+          <q1:parameter uniqueID="UID_SUB_210130" access="read">
             <label lang="en">K78</label>
             <USINT />
             <q1:defaultValue value="0x00" />
           </q1:parameter>
-          <q1:parameter uniqueID="UID_SUB_210131">
+          <q1:parameter uniqueID="UID_SUB_210131" access="read">
             <label lang="en">K79</label>
             <USINT />
             <q1:defaultValue value="0x00" />
           </q1:parameter>
-          <q1:parameter uniqueID="UID_SUB_210132">
+          <q1:parameter uniqueID="UID_SUB_210132" access="read">
             <label lang="en">K80</label>
             <USINT />
             <q1:defaultValue value="0x00" />
           </q1:parameter>
-          <q1:parameter uniqueID="UID_SUB_210133">
+          <q1:parameter uniqueID="UID_SUB_210133" access="read">
             <label lang="en">K81</label>
             <USINT />
             <q1:defaultValue value="0x00" />
           </q1:parameter>
-          <q1:parameter uniqueID="UID_SUB_210134">
+          <q1:parameter uniqueID="UID_SUB_210134" access="read">
             <label lang="en">K82</label>
             <USINT />
             <q1:defaultValue value="0x00" />
           </q1:parameter>
-          <q1:parameter uniqueID="UID_SUB_210135">
+          <q1:parameter uniqueID="UID_SUB_210135" access="read">
             <label lang="en">K83</label>
             <USINT />
             <q1:defaultValue value="0x00" />
           </q1:parameter>
-          <q1:parameter uniqueID="UID_SUB_210136">
+          <q1:parameter uniqueID="UID_SUB_210136" access="read">
             <label lang="en">K84</label>
             <USINT />
             <q1:defaultValue value="0x00" />
           </q1:parameter>
-          <q1:parameter uniqueID="UID_SUB_210137">
+          <q1:parameter uniqueID="UID_SUB_210137" access="read">
             <label lang="en">K85</label>
             <USINT />
             <q1:defaultValue value="0x00" />
           </q1:parameter>
-          <q1:parameter uniqueID="UID_SUB_210138">
+          <q1:parameter uniqueID="UID_SUB_210138" access="read">
             <label lang="en">K86</label>
             <USINT />
             <q1:defaultValue value="0x00" />
@@ -798,81 +1221,177 @@
             <label lang="en">K87 CAN termination</label>
             <USINT />
             <q1:defaultValue value="0x00" />
+            <q1:allowedValues>
+              <q1:range>
+                <q1:minValue value="0" />
+                <q1:maxValue value="1" />
+              </q1:range>
+            </q1:allowedValues>
           </q1:parameter>
           <q1:parameter uniqueID="UID_SUB_211002" access="readWrite">
             <label lang="en">K88 POT2 wiper break</label>
             <USINT />
             <q1:defaultValue value="0x00" />
+            <q1:allowedValues>
+              <q1:range>
+                <q1:minValue value="0" />
+                <q1:maxValue value="1" />
+              </q1:range>
+            </q1:allowedValues>
           </q1:parameter>
           <q1:parameter uniqueID="UID_SUB_211003" access="readWrite">
             <label lang="en">K89 POT2 wiper resistance</label>
             <USINT />
             <q1:defaultValue value="0x00" />
+            <q1:allowedValues>
+              <q1:range>
+                <q1:minValue value="0" />
+                <q1:maxValue value="1" />
+              </q1:range>
+            </q1:allowedValues>
           </q1:parameter>
           <q1:parameter uniqueID="UID_SUB_211004" access="readWrite">
             <label lang="en">K90 ENC1A/HALL1</label>
             <USINT />
             <q1:defaultValue value="0x00" />
+            <q1:allowedValues>
+              <q1:range>
+                <q1:minValue value="0" />
+                <q1:maxValue value="1" />
+              </q1:range>
+            </q1:allowedValues>
           </q1:parameter>
           <q1:parameter uniqueID="UID_SUB_211005" access="readWrite">
             <label lang="en">K91 ENC1B/HALL2</label>
             <USINT />
             <q1:defaultValue value="0x00" />
+            <q1:allowedValues>
+              <q1:range>
+                <q1:minValue value="0" />
+                <q1:maxValue value="1" />
+              </q1:range>
+            </q1:allowedValues>
           </q1:parameter>
           <q1:parameter uniqueID="UID_SUB_211006" access="readWrite">
             <label lang="en">K92 SWITCH_UI</label>
             <USINT />
             <q1:defaultValue value="0x00" />
+            <q1:allowedValues>
+              <q1:range>
+                <q1:minValue value="0" />
+                <q1:maxValue value="1" />
+              </q1:range>
+            </q1:allowedValues>
           </q1:parameter>
           <q1:parameter uniqueID="UID_SUB_211007" access="readWrite">
             <label lang="en">K93 SW_mPA_PA</label>
             <USINT />
             <q1:defaultValue value="0x00" />
+            <q1:allowedValues>
+              <q1:range>
+                <q1:minValue value="0" />
+                <q1:maxValue value="1" />
+              </q1:range>
+            </q1:allowedValues>
           </q1:parameter>
           <q1:parameter uniqueID="UID_SUB_211008" access="readWrite">
             <label lang="en">K94 RLY_M-_PV</label>
             <USINT />
             <q1:defaultValue value="0x00" />
+            <q1:allowedValues>
+              <q1:range>
+                <q1:minValue value="0" />
+                <q1:maxValue value="1" />
+              </q1:range>
+            </q1:allowedValues>
           </q1:parameter>
           <q1:parameter uniqueID="UID_SUB_211009" access="readWrite">
             <label lang="en">K95 RLY_A2_PV</label>
             <USINT />
             <q1:defaultValue value="0x00" />
+            <q1:allowedValues>
+              <q1:range>
+                <q1:minValue value="0" />
+                <q1:maxValue value="1" />
+              </q1:range>
+            </q1:allowedValues>
           </q1:parameter>
           <q1:parameter uniqueID="UID_SUB_21100A" access="readWrite">
             <label lang="en">K96 RLY_B+_PV</label>
             <USINT />
             <q1:defaultValue value="0x00" />
+            <q1:allowedValues>
+              <q1:range>
+                <q1:minValue value="0" />
+                <q1:maxValue value="1" />
+              </q1:range>
+            </q1:allowedValues>
           </q1:parameter>
           <q1:parameter uniqueID="UID_SUB_21100B" access="readWrite">
             <label lang="en">K97 CoilReturn_48V</label>
             <USINT />
             <q1:defaultValue value="0x00" />
+            <q1:allowedValues>
+              <q1:range>
+                <q1:minValue value="0" />
+                <q1:maxValue value="1" />
+              </q1:range>
+            </q1:allowedValues>
           </q1:parameter>
           <q1:parameter uniqueID="UID_SUB_21100C" access="readWrite">
             <label lang="en">K98 F/R_DRIVER_OUT</label>
             <USINT />
             <q1:defaultValue value="0x00" />
+            <q1:allowedValues>
+              <q1:range>
+                <q1:minValue value="0" />
+                <q1:maxValue value="1" />
+              </q1:range>
+            </q1:allowedValues>
           </q1:parameter>
           <q1:parameter uniqueID="UID_SUB_21100D" access="readWrite">
             <label lang="en">PT1 current protect</label>
             <USINT />
             <q1:defaultValue value="0x00" />
+            <q1:allowedValues>
+              <q1:range>
+                <q1:minValue value="0" />
+                <q1:maxValue value="1" />
+              </q1:range>
+            </q1:allowedValues>
           </q1:parameter>
           <q1:parameter uniqueID="UID_SUB_21100E" access="readWrite">
             <label lang="en">PT2 current protect</label>
             <USINT />
             <q1:defaultValue value="0x00" />
+            <q1:allowedValues>
+              <q1:range>
+                <q1:minValue value="0" />
+                <q1:maxValue value="1" />
+              </q1:range>
+            </q1:allowedValues>
           </q1:parameter>
           <q1:parameter uniqueID="UID_SUB_21100F" access="readWrite">
             <label lang="en">PT3 current protect</label>
             <USINT />
             <q1:defaultValue value="0x00" />
+            <q1:allowedValues>
+              <q1:range>
+                <q1:minValue value="0" />
+                <q1:maxValue value="1" />
+              </q1:range>
+            </q1:allowedValues>
           </q1:parameter>
           <q1:parameter uniqueID="UID_SUB_211010" access="readWrite">
             <label lang="en">PT4 current protect</label>
             <USINT />
             <q1:defaultValue value="0x00" />
+            <q1:allowedValues>
+              <q1:range>
+                <q1:minValue value="0" />
+                <q1:maxValue value="1" />
+              </q1:range>
+            </q1:allowedValues>
           </q1:parameter>
           <q1:parameter uniqueID="UID_OBJ_2111">
             <label lang="en">ExpanderCommandEcho</label>
@@ -883,82 +1402,82 @@
             <USINT />
             <q1:defaultValue value="0x10" />
           </q1:parameter>
-          <q1:parameter uniqueID="UID_SUB_211101">
+          <q1:parameter uniqueID="UID_SUB_211101" access="read">
             <label lang="en">K87 CAN termination</label>
             <USINT />
             <q1:defaultValue value="0x00" />
           </q1:parameter>
-          <q1:parameter uniqueID="UID_SUB_211102">
+          <q1:parameter uniqueID="UID_SUB_211102" access="read">
             <label lang="en">K88 POT2 wiper break</label>
             <USINT />
             <q1:defaultValue value="0x00" />
           </q1:parameter>
-          <q1:parameter uniqueID="UID_SUB_211103">
+          <q1:parameter uniqueID="UID_SUB_211103" access="read">
             <label lang="en">K89 POT2 wiper resistance</label>
             <USINT />
             <q1:defaultValue value="0x00" />
           </q1:parameter>
-          <q1:parameter uniqueID="UID_SUB_211104">
+          <q1:parameter uniqueID="UID_SUB_211104" access="read">
             <label lang="en">K90 ENC1A/HALL1</label>
             <USINT />
             <q1:defaultValue value="0x00" />
           </q1:parameter>
-          <q1:parameter uniqueID="UID_SUB_211105">
+          <q1:parameter uniqueID="UID_SUB_211105" access="read">
             <label lang="en">K91 ENC1B/HALL2</label>
             <USINT />
             <q1:defaultValue value="0x00" />
           </q1:parameter>
-          <q1:parameter uniqueID="UID_SUB_211106">
+          <q1:parameter uniqueID="UID_SUB_211106" access="read">
             <label lang="en">K92 SWITCH_UI</label>
             <USINT />
             <q1:defaultValue value="0x00" />
           </q1:parameter>
-          <q1:parameter uniqueID="UID_SUB_211107">
+          <q1:parameter uniqueID="UID_SUB_211107" access="read">
             <label lang="en">K93 SW_mPA_PA</label>
             <USINT />
             <q1:defaultValue value="0x00" />
           </q1:parameter>
-          <q1:parameter uniqueID="UID_SUB_211108">
+          <q1:parameter uniqueID="UID_SUB_211108" access="read">
             <label lang="en">K94 RLY_M-_PV</label>
             <USINT />
             <q1:defaultValue value="0x00" />
           </q1:parameter>
-          <q1:parameter uniqueID="UID_SUB_211109">
+          <q1:parameter uniqueID="UID_SUB_211109" access="read">
             <label lang="en">K95 RLY_A2_PV</label>
             <USINT />
             <q1:defaultValue value="0x00" />
           </q1:parameter>
-          <q1:parameter uniqueID="UID_SUB_21110A">
+          <q1:parameter uniqueID="UID_SUB_21110A" access="read">
             <label lang="en">K96 RLY_B+_PV</label>
             <USINT />
             <q1:defaultValue value="0x00" />
           </q1:parameter>
-          <q1:parameter uniqueID="UID_SUB_21110B">
+          <q1:parameter uniqueID="UID_SUB_21110B" access="read">
             <label lang="en">K97 CoilReturn_48V</label>
             <USINT />
             <q1:defaultValue value="0x00" />
           </q1:parameter>
-          <q1:parameter uniqueID="UID_SUB_21110C">
+          <q1:parameter uniqueID="UID_SUB_21110C" access="read">
             <label lang="en">K98 F/R_DRIVER_OUT</label>
             <USINT />
             <q1:defaultValue value="0x00" />
           </q1:parameter>
-          <q1:parameter uniqueID="UID_SUB_21110D">
+          <q1:parameter uniqueID="UID_SUB_21110D" access="read">
             <label lang="en">PT1 current protect</label>
             <USINT />
             <q1:defaultValue value="0x00" />
           </q1:parameter>
-          <q1:parameter uniqueID="UID_SUB_21110E">
+          <q1:parameter uniqueID="UID_SUB_21110E" access="read">
             <label lang="en">PT2 current protect</label>
             <USINT />
             <q1:defaultValue value="0x00" />
           </q1:parameter>
-          <q1:parameter uniqueID="UID_SUB_21110F">
+          <q1:parameter uniqueID="UID_SUB_21110F" access="read">
             <label lang="en">PT3 current protect</label>
             <USINT />
             <q1:defaultValue value="0x00" />
           </q1:parameter>
-          <q1:parameter uniqueID="UID_SUB_211110">
+          <q1:parameter uniqueID="UID_SUB_211110" access="read">
             <label lang="en">PT4 current protect</label>
             <USINT />
             <q1:defaultValue value="0x00" />
@@ -976,191 +1495,419 @@
             <label lang="en">VT9</label>
             <USINT />
             <q1:defaultValue value="0x00" />
+            <q1:allowedValues>
+              <q1:range>
+                <q1:minValue value="0" />
+                <q1:maxValue value="1" />
+              </q1:range>
+            </q1:allowedValues>
           </q1:parameter>
           <q1:parameter uniqueID="UID_SUB_212002" access="readWrite">
             <label lang="en">VT10</label>
             <USINT />
             <q1:defaultValue value="0x00" />
+            <q1:allowedValues>
+              <q1:range>
+                <q1:minValue value="0" />
+                <q1:maxValue value="1" />
+              </q1:range>
+            </q1:allowedValues>
           </q1:parameter>
           <q1:parameter uniqueID="UID_SUB_212003" access="readWrite">
             <label lang="en">VT11</label>
             <USINT />
             <q1:defaultValue value="0x00" />
+            <q1:allowedValues>
+              <q1:range>
+                <q1:minValue value="0" />
+                <q1:maxValue value="1" />
+              </q1:range>
+            </q1:allowedValues>
           </q1:parameter>
           <q1:parameter uniqueID="UID_SUB_212004" access="readWrite">
             <label lang="en">VT12</label>
             <USINT />
             <q1:defaultValue value="0x00" />
+            <q1:allowedValues>
+              <q1:range>
+                <q1:minValue value="0" />
+                <q1:maxValue value="1" />
+              </q1:range>
+            </q1:allowedValues>
           </q1:parameter>
           <q1:parameter uniqueID="UID_SUB_212005" access="readWrite">
             <label lang="en">VT13</label>
             <USINT />
             <q1:defaultValue value="0x00" />
+            <q1:allowedValues>
+              <q1:range>
+                <q1:minValue value="0" />
+                <q1:maxValue value="1" />
+              </q1:range>
+            </q1:allowedValues>
           </q1:parameter>
           <q1:parameter uniqueID="UID_SUB_212006" access="readWrite">
             <label lang="en">VT19</label>
             <USINT />
             <q1:defaultValue value="0x00" />
+            <q1:allowedValues>
+              <q1:range>
+                <q1:minValue value="0" />
+                <q1:maxValue value="1" />
+              </q1:range>
+            </q1:allowedValues>
           </q1:parameter>
           <q1:parameter uniqueID="UID_SUB_212007" access="readWrite">
             <label lang="en">VT20</label>
             <USINT />
             <q1:defaultValue value="0x00" />
+            <q1:allowedValues>
+              <q1:range>
+                <q1:minValue value="0" />
+                <q1:maxValue value="1" />
+              </q1:range>
+            </q1:allowedValues>
           </q1:parameter>
           <q1:parameter uniqueID="UID_SUB_212008" access="readWrite">
             <label lang="en">VT21</label>
             <USINT />
             <q1:defaultValue value="0x00" />
+            <q1:allowedValues>
+              <q1:range>
+                <q1:minValue value="0" />
+                <q1:maxValue value="1" />
+              </q1:range>
+            </q1:allowedValues>
           </q1:parameter>
           <q1:parameter uniqueID="UID_SUB_212009" access="readWrite">
             <label lang="en">VT22</label>
             <USINT />
             <q1:defaultValue value="0x00" />
+            <q1:allowedValues>
+              <q1:range>
+                <q1:minValue value="0" />
+                <q1:maxValue value="1" />
+              </q1:range>
+            </q1:allowedValues>
           </q1:parameter>
           <q1:parameter uniqueID="UID_SUB_21200A" access="readWrite">
             <label lang="en">VT23</label>
             <USINT />
             <q1:defaultValue value="0x00" />
+            <q1:allowedValues>
+              <q1:range>
+                <q1:minValue value="0" />
+                <q1:maxValue value="1" />
+              </q1:range>
+            </q1:allowedValues>
           </q1:parameter>
           <q1:parameter uniqueID="UID_SUB_21200B" access="readWrite">
             <label lang="en">VT30</label>
             <USINT />
             <q1:defaultValue value="0x00" />
+            <q1:allowedValues>
+              <q1:range>
+                <q1:minValue value="0" />
+                <q1:maxValue value="1" />
+              </q1:range>
+            </q1:allowedValues>
           </q1:parameter>
           <q1:parameter uniqueID="UID_SUB_21200C" access="readWrite">
             <label lang="en">VT31</label>
             <USINT />
             <q1:defaultValue value="0x00" />
+            <q1:allowedValues>
+              <q1:range>
+                <q1:minValue value="0" />
+                <q1:maxValue value="1" />
+              </q1:range>
+            </q1:allowedValues>
           </q1:parameter>
           <q1:parameter uniqueID="UID_SUB_21200D" access="readWrite">
             <label lang="en">VT32</label>
             <USINT />
             <q1:defaultValue value="0x00" />
+            <q1:allowedValues>
+              <q1:range>
+                <q1:minValue value="0" />
+                <q1:maxValue value="1" />
+              </q1:range>
+            </q1:allowedValues>
           </q1:parameter>
           <q1:parameter uniqueID="UID_SUB_21200E" access="readWrite">
             <label lang="en">VT33</label>
             <USINT />
             <q1:defaultValue value="0x00" />
+            <q1:allowedValues>
+              <q1:range>
+                <q1:minValue value="0" />
+                <q1:maxValue value="1" />
+              </q1:range>
+            </q1:allowedValues>
           </q1:parameter>
           <q1:parameter uniqueID="UID_SUB_21200F" access="readWrite">
             <label lang="en">VT34</label>
             <USINT />
             <q1:defaultValue value="0x00" />
+            <q1:allowedValues>
+              <q1:range>
+                <q1:minValue value="0" />
+                <q1:maxValue value="1" />
+              </q1:range>
+            </q1:allowedValues>
           </q1:parameter>
           <q1:parameter uniqueID="UID_SUB_212010" access="readWrite">
             <label lang="en">VT35</label>
             <USINT />
             <q1:defaultValue value="0x00" />
+            <q1:allowedValues>
+              <q1:range>
+                <q1:minValue value="0" />
+                <q1:maxValue value="1" />
+              </q1:range>
+            </q1:allowedValues>
           </q1:parameter>
           <q1:parameter uniqueID="UID_SUB_212011" access="readWrite">
             <label lang="en">VT37</label>
             <USINT />
             <q1:defaultValue value="0x00" />
+            <q1:allowedValues>
+              <q1:range>
+                <q1:minValue value="0" />
+                <q1:maxValue value="1" />
+              </q1:range>
+            </q1:allowedValues>
           </q1:parameter>
           <q1:parameter uniqueID="UID_SUB_212012" access="readWrite">
             <label lang="en">VT48</label>
             <USINT />
             <q1:defaultValue value="0x00" />
+            <q1:allowedValues>
+              <q1:range>
+                <q1:minValue value="0" />
+                <q1:maxValue value="1" />
+              </q1:range>
+            </q1:allowedValues>
           </q1:parameter>
           <q1:parameter uniqueID="UID_SUB_212013" access="readWrite">
             <label lang="en">VT49</label>
             <USINT />
             <q1:defaultValue value="0x00" />
+            <q1:allowedValues>
+              <q1:range>
+                <q1:minValue value="0" />
+                <q1:maxValue value="1" />
+              </q1:range>
+            </q1:allowedValues>
           </q1:parameter>
           <q1:parameter uniqueID="UID_SUB_212014" access="readWrite">
             <label lang="en">VT50</label>
             <USINT />
             <q1:defaultValue value="0x00" />
+            <q1:allowedValues>
+              <q1:range>
+                <q1:minValue value="0" />
+                <q1:maxValue value="1" />
+              </q1:range>
+            </q1:allowedValues>
           </q1:parameter>
           <q1:parameter uniqueID="UID_SUB_212015" access="readWrite">
             <label lang="en">VT51</label>
             <USINT />
             <q1:defaultValue value="0x00" />
+            <q1:allowedValues>
+              <q1:range>
+                <q1:minValue value="0" />
+                <q1:maxValue value="1" />
+              </q1:range>
+            </q1:allowedValues>
           </q1:parameter>
           <q1:parameter uniqueID="UID_SUB_212016" access="readWrite">
             <label lang="en">VT52</label>
             <USINT />
             <q1:defaultValue value="0x00" />
+            <q1:allowedValues>
+              <q1:range>
+                <q1:minValue value="0" />
+                <q1:maxValue value="1" />
+              </q1:range>
+            </q1:allowedValues>
           </q1:parameter>
           <q1:parameter uniqueID="UID_SUB_212017" access="readWrite">
             <label lang="en">VT65</label>
             <USINT />
             <q1:defaultValue value="0x00" />
+            <q1:allowedValues>
+              <q1:range>
+                <q1:minValue value="0" />
+                <q1:maxValue value="1" />
+              </q1:range>
+            </q1:allowedValues>
           </q1:parameter>
           <q1:parameter uniqueID="UID_SUB_212018" access="readWrite">
             <label lang="en">VT66</label>
             <USINT />
             <q1:defaultValue value="0x00" />
+            <q1:allowedValues>
+              <q1:range>
+                <q1:minValue value="0" />
+                <q1:maxValue value="1" />
+              </q1:range>
+            </q1:allowedValues>
           </q1:parameter>
           <q1:parameter uniqueID="UID_SUB_212019" access="readWrite">
             <label lang="en">VT67</label>
             <USINT />
             <q1:defaultValue value="0x00" />
+            <q1:allowedValues>
+              <q1:range>
+                <q1:minValue value="0" />
+                <q1:maxValue value="1" />
+              </q1:range>
+            </q1:allowedValues>
           </q1:parameter>
           <q1:parameter uniqueID="UID_SUB_21201A" access="readWrite">
             <label lang="en">VT68</label>
             <USINT />
             <q1:defaultValue value="0x00" />
+            <q1:allowedValues>
+              <q1:range>
+                <q1:minValue value="0" />
+                <q1:maxValue value="1" />
+              </q1:range>
+            </q1:allowedValues>
           </q1:parameter>
           <q1:parameter uniqueID="UID_SUB_21201B" access="readWrite">
             <label lang="en">VT69</label>
             <USINT />
             <q1:defaultValue value="0x00" />
+            <q1:allowedValues>
+              <q1:range>
+                <q1:minValue value="0" />
+                <q1:maxValue value="1" />
+              </q1:range>
+            </q1:allowedValues>
           </q1:parameter>
           <q1:parameter uniqueID="UID_SUB_21201C" access="readWrite">
             <label lang="en">VT70</label>
             <USINT />
             <q1:defaultValue value="0x00" />
+            <q1:allowedValues>
+              <q1:range>
+                <q1:minValue value="0" />
+                <q1:maxValue value="1" />
+              </q1:range>
+            </q1:allowedValues>
           </q1:parameter>
           <q1:parameter uniqueID="UID_SUB_21201D" access="readWrite">
             <label lang="en">VT81</label>
             <USINT />
             <q1:defaultValue value="0x00" />
+            <q1:allowedValues>
+              <q1:range>
+                <q1:minValue value="0" />
+                <q1:maxValue value="1" />
+              </q1:range>
+            </q1:allowedValues>
           </q1:parameter>
           <q1:parameter uniqueID="UID_SUB_21201E" access="readWrite">
             <label lang="en">VT82</label>
             <USINT />
             <q1:defaultValue value="0x00" />
+            <q1:allowedValues>
+              <q1:range>
+                <q1:minValue value="0" />
+                <q1:maxValue value="1" />
+              </q1:range>
+            </q1:allowedValues>
           </q1:parameter>
           <q1:parameter uniqueID="UID_SUB_21201F" access="readWrite">
             <label lang="en">VT83</label>
             <USINT />
             <q1:defaultValue value="0x00" />
+            <q1:allowedValues>
+              <q1:range>
+                <q1:minValue value="0" />
+                <q1:maxValue value="1" />
+              </q1:range>
+            </q1:allowedValues>
           </q1:parameter>
           <q1:parameter uniqueID="UID_SUB_212020" access="readWrite">
             <label lang="en">VT84</label>
             <USINT />
             <q1:defaultValue value="0x00" />
+            <q1:allowedValues>
+              <q1:range>
+                <q1:minValue value="0" />
+                <q1:maxValue value="1" />
+              </q1:range>
+            </q1:allowedValues>
           </q1:parameter>
           <q1:parameter uniqueID="UID_SUB_212021" access="readWrite">
             <label lang="en">VT85</label>
             <USINT />
             <q1:defaultValue value="0x00" />
+            <q1:allowedValues>
+              <q1:range>
+                <q1:minValue value="0" />
+                <q1:maxValue value="1" />
+              </q1:range>
+            </q1:allowedValues>
           </q1:parameter>
           <q1:parameter uniqueID="UID_SUB_212022" access="readWrite">
             <label lang="en">VT88</label>
             <USINT />
             <q1:defaultValue value="0x00" />
+            <q1:allowedValues>
+              <q1:range>
+                <q1:minValue value="0" />
+                <q1:maxValue value="1" />
+              </q1:range>
+            </q1:allowedValues>
           </q1:parameter>
           <q1:parameter uniqueID="UID_SUB_212023" access="readWrite">
             <label lang="en">VT89</label>
             <USINT />
-            <q1:defaultValue value="0x00" />
+            <q1:defaultValue value="0x01" />
+            <q1:allowedValues>
+              <q1:range>
+                <q1:minValue value="0" />
+                <q1:maxValue value="1" />
+              </q1:range>
+            </q1:allowedValues>
           </q1:parameter>
           <q1:parameter uniqueID="UID_SUB_212024" access="readWrite">
             <label lang="en">VT93</label>
             <USINT />
             <q1:defaultValue value="0x00" />
+            <q1:allowedValues>
+              <q1:range>
+                <q1:minValue value="0" />
+                <q1:maxValue value="1" />
+              </q1:range>
+            </q1:allowedValues>
           </q1:parameter>
           <q1:parameter uniqueID="UID_SUB_212025" access="readWrite">
             <label lang="en">VT94</label>
             <USINT />
             <q1:defaultValue value="0x00" />
+            <q1:allowedValues>
+              <q1:range>
+                <q1:minValue value="0" />
+                <q1:maxValue value="1" />
+              </q1:range>
+            </q1:allowedValues>
           </q1:parameter>
           <q1:parameter uniqueID="UID_SUB_212026" access="readWrite">
             <label lang="en">VT95</label>
             <USINT />
             <q1:defaultValue value="0x00" />
+            <q1:allowedValues>
+              <q1:range>
+                <q1:minValue value="0" />
+                <q1:maxValue value="1" />
+              </q1:range>
+            </q1:allowedValues>
           </q1:parameter>
           <q1:parameter uniqueID="UID_OBJ_2121">
             <label lang="en">TransistorCommandEcho</label>
@@ -1171,192 +1918,192 @@
             <USINT />
             <q1:defaultValue value="0x26" />
           </q1:parameter>
-          <q1:parameter uniqueID="UID_SUB_212101">
+          <q1:parameter uniqueID="UID_SUB_212101" access="read">
             <label lang="en">VT9</label>
             <USINT />
             <q1:defaultValue value="0x00" />
           </q1:parameter>
-          <q1:parameter uniqueID="UID_SUB_212102">
+          <q1:parameter uniqueID="UID_SUB_212102" access="read">
             <label lang="en">VT10</label>
             <USINT />
             <q1:defaultValue value="0x00" />
           </q1:parameter>
-          <q1:parameter uniqueID="UID_SUB_212103">
+          <q1:parameter uniqueID="UID_SUB_212103" access="read">
             <label lang="en">VT11</label>
             <USINT />
             <q1:defaultValue value="0x00" />
           </q1:parameter>
-          <q1:parameter uniqueID="UID_SUB_212104">
+          <q1:parameter uniqueID="UID_SUB_212104" access="read">
             <label lang="en">VT12</label>
             <USINT />
             <q1:defaultValue value="0x00" />
           </q1:parameter>
-          <q1:parameter uniqueID="UID_SUB_212105">
+          <q1:parameter uniqueID="UID_SUB_212105" access="read">
             <label lang="en">VT13</label>
             <USINT />
             <q1:defaultValue value="0x00" />
           </q1:parameter>
-          <q1:parameter uniqueID="UID_SUB_212106">
+          <q1:parameter uniqueID="UID_SUB_212106" access="read">
             <label lang="en">VT19</label>
             <USINT />
             <q1:defaultValue value="0x00" />
           </q1:parameter>
-          <q1:parameter uniqueID="UID_SUB_212107">
+          <q1:parameter uniqueID="UID_SUB_212107" access="read">
             <label lang="en">VT20</label>
             <USINT />
             <q1:defaultValue value="0x00" />
           </q1:parameter>
-          <q1:parameter uniqueID="UID_SUB_212108">
+          <q1:parameter uniqueID="UID_SUB_212108" access="read">
             <label lang="en">VT21</label>
             <USINT />
             <q1:defaultValue value="0x00" />
           </q1:parameter>
-          <q1:parameter uniqueID="UID_SUB_212109">
+          <q1:parameter uniqueID="UID_SUB_212109" access="read">
             <label lang="en">VT22</label>
             <USINT />
             <q1:defaultValue value="0x00" />
           </q1:parameter>
-          <q1:parameter uniqueID="UID_SUB_21210A">
+          <q1:parameter uniqueID="UID_SUB_21210A" access="read">
             <label lang="en">VT23</label>
             <USINT />
             <q1:defaultValue value="0x00" />
           </q1:parameter>
-          <q1:parameter uniqueID="UID_SUB_21210B">
+          <q1:parameter uniqueID="UID_SUB_21210B" access="read">
             <label lang="en">VT30</label>
             <USINT />
             <q1:defaultValue value="0x00" />
           </q1:parameter>
-          <q1:parameter uniqueID="UID_SUB_21210C">
+          <q1:parameter uniqueID="UID_SUB_21210C" access="read">
             <label lang="en">VT31</label>
             <USINT />
             <q1:defaultValue value="0x00" />
           </q1:parameter>
-          <q1:parameter uniqueID="UID_SUB_21210D">
+          <q1:parameter uniqueID="UID_SUB_21210D" access="read">
             <label lang="en">VT32</label>
             <USINT />
             <q1:defaultValue value="0x00" />
           </q1:parameter>
-          <q1:parameter uniqueID="UID_SUB_21210E">
+          <q1:parameter uniqueID="UID_SUB_21210E" access="read">
             <label lang="en">VT33</label>
             <USINT />
             <q1:defaultValue value="0x00" />
           </q1:parameter>
-          <q1:parameter uniqueID="UID_SUB_21210F">
+          <q1:parameter uniqueID="UID_SUB_21210F" access="read">
             <label lang="en">VT34</label>
             <USINT />
             <q1:defaultValue value="0x00" />
           </q1:parameter>
-          <q1:parameter uniqueID="UID_SUB_212110">
+          <q1:parameter uniqueID="UID_SUB_212110" access="read">
             <label lang="en">VT35</label>
             <USINT />
             <q1:defaultValue value="0x00" />
           </q1:parameter>
-          <q1:parameter uniqueID="UID_SUB_212111">
+          <q1:parameter uniqueID="UID_SUB_212111" access="read">
             <label lang="en">VT37</label>
             <USINT />
             <q1:defaultValue value="0x00" />
           </q1:parameter>
-          <q1:parameter uniqueID="UID_SUB_212112">
+          <q1:parameter uniqueID="UID_SUB_212112" access="read">
             <label lang="en">VT48</label>
             <USINT />
             <q1:defaultValue value="0x00" />
           </q1:parameter>
-          <q1:parameter uniqueID="UID_SUB_212113">
+          <q1:parameter uniqueID="UID_SUB_212113" access="read">
             <label lang="en">VT49</label>
             <USINT />
             <q1:defaultValue value="0x00" />
           </q1:parameter>
-          <q1:parameter uniqueID="UID_SUB_212114">
+          <q1:parameter uniqueID="UID_SUB_212114" access="read">
             <label lang="en">VT50</label>
             <USINT />
             <q1:defaultValue value="0x00" />
           </q1:parameter>
-          <q1:parameter uniqueID="UID_SUB_212115">
+          <q1:parameter uniqueID="UID_SUB_212115" access="read">
             <label lang="en">VT51</label>
             <USINT />
             <q1:defaultValue value="0x00" />
           </q1:parameter>
-          <q1:parameter uniqueID="UID_SUB_212116">
+          <q1:parameter uniqueID="UID_SUB_212116" access="read">
             <label lang="en">VT52</label>
             <USINT />
             <q1:defaultValue value="0x00" />
           </q1:parameter>
-          <q1:parameter uniqueID="UID_SUB_212117">
+          <q1:parameter uniqueID="UID_SUB_212117" access="read">
             <label lang="en">VT65</label>
             <USINT />
             <q1:defaultValue value="0x00" />
           </q1:parameter>
-          <q1:parameter uniqueID="UID_SUB_212118">
+          <q1:parameter uniqueID="UID_SUB_212118" access="read">
             <label lang="en">VT66</label>
             <USINT />
             <q1:defaultValue value="0x00" />
           </q1:parameter>
-          <q1:parameter uniqueID="UID_SUB_212119">
+          <q1:parameter uniqueID="UID_SUB_212119" access="read">
             <label lang="en">VT67</label>
             <USINT />
             <q1:defaultValue value="0x00" />
           </q1:parameter>
-          <q1:parameter uniqueID="UID_SUB_21211A">
+          <q1:parameter uniqueID="UID_SUB_21211A" access="read">
             <label lang="en">VT68</label>
             <USINT />
             <q1:defaultValue value="0x00" />
           </q1:parameter>
-          <q1:parameter uniqueID="UID_SUB_21211B">
+          <q1:parameter uniqueID="UID_SUB_21211B" access="read">
             <label lang="en">VT69</label>
             <USINT />
             <q1:defaultValue value="0x00" />
           </q1:parameter>
-          <q1:parameter uniqueID="UID_SUB_21211C">
+          <q1:parameter uniqueID="UID_SUB_21211C" access="read">
             <label lang="en">VT70</label>
             <USINT />
             <q1:defaultValue value="0x00" />
           </q1:parameter>
-          <q1:parameter uniqueID="UID_SUB_21211D">
+          <q1:parameter uniqueID="UID_SUB_21211D" access="read">
             <label lang="en">VT81</label>
             <USINT />
             <q1:defaultValue value="0x00" />
           </q1:parameter>
-          <q1:parameter uniqueID="UID_SUB_21211E">
+          <q1:parameter uniqueID="UID_SUB_21211E" access="read">
             <label lang="en">VT82</label>
             <USINT />
             <q1:defaultValue value="0x00" />
           </q1:parameter>
-          <q1:parameter uniqueID="UID_SUB_21211F">
+          <q1:parameter uniqueID="UID_SUB_21211F" access="read">
             <label lang="en">VT83</label>
             <USINT />
             <q1:defaultValue value="0x00" />
           </q1:parameter>
-          <q1:parameter uniqueID="UID_SUB_212120">
+          <q1:parameter uniqueID="UID_SUB_212120" access="read">
             <label lang="en">VT84</label>
             <USINT />
             <q1:defaultValue value="0x00" />
           </q1:parameter>
-          <q1:parameter uniqueID="UID_SUB_212121">
+          <q1:parameter uniqueID="UID_SUB_212121" access="read">
             <label lang="en">VT85</label>
             <USINT />
             <q1:defaultValue value="0x00" />
           </q1:parameter>
-          <q1:parameter uniqueID="UID_SUB_212122">
+          <q1:parameter uniqueID="UID_SUB_212122" access="read">
             <label lang="en">VT88</label>
             <USINT />
             <q1:defaultValue value="0x00" />
           </q1:parameter>
-          <q1:parameter uniqueID="UID_SUB_212123">
+          <q1:parameter uniqueID="UID_SUB_212123" access="read">
             <label lang="en">VT89</label>
             <USINT />
-            <q1:defaultValue value="0x00" />
+            <q1:defaultValue value="0x01" />
           </q1:parameter>
-          <q1:parameter uniqueID="UID_SUB_212124">
+          <q1:parameter uniqueID="UID_SUB_212124" access="read">
             <label lang="en">VT93</label>
             <USINT />
             <q1:defaultValue value="0x00" />
           </q1:parameter>
-          <q1:parameter uniqueID="UID_SUB_212125">
+          <q1:parameter uniqueID="UID_SUB_212125" access="read">
             <label lang="en">VT94</label>
             <USINT />
             <q1:defaultValue value="0x00" />
           </q1:parameter>
-          <q1:parameter uniqueID="UID_SUB_212126">
+          <q1:parameter uniqueID="UID_SUB_212126" access="read">
             <label lang="en">VT95</label>
             <USINT />
             <q1:defaultValue value="0x00" />
@@ -1374,41 +2121,89 @@
             <label lang="en">DAC1</label>
             <UINT />
             <q1:defaultValue value="0x0000" />
+            <q1:allowedValues>
+              <q1:range>
+                <q1:minValue value="0" />
+                <q1:maxValue value="1023" />
+              </q1:range>
+            </q1:allowedValues>
           </q1:parameter>
           <q1:parameter uniqueID="UID_SUB_213002" access="readWrite">
             <label lang="en">DAC2</label>
             <UINT />
             <q1:defaultValue value="0x0000" />
+            <q1:allowedValues>
+              <q1:range>
+                <q1:minValue value="0" />
+                <q1:maxValue value="1023" />
+              </q1:range>
+            </q1:allowedValues>
           </q1:parameter>
           <q1:parameter uniqueID="UID_SUB_213003" access="readWrite">
             <label lang="en">DAC3</label>
             <UINT />
             <q1:defaultValue value="0x0000" />
+            <q1:allowedValues>
+              <q1:range>
+                <q1:minValue value="0" />
+                <q1:maxValue value="1023" />
+              </q1:range>
+            </q1:allowedValues>
           </q1:parameter>
           <q1:parameter uniqueID="UID_SUB_213004" access="readWrite">
             <label lang="en">DAC4</label>
             <UINT />
             <q1:defaultValue value="0x0000" />
+            <q1:allowedValues>
+              <q1:range>
+                <q1:minValue value="0" />
+                <q1:maxValue value="1023" />
+              </q1:range>
+            </q1:allowedValues>
           </q1:parameter>
           <q1:parameter uniqueID="UID_SUB_213005" access="readWrite">
             <label lang="en">DAC5</label>
             <UINT />
             <q1:defaultValue value="0x0000" />
+            <q1:allowedValues>
+              <q1:range>
+                <q1:minValue value="0" />
+                <q1:maxValue value="1023" />
+              </q1:range>
+            </q1:allowedValues>
           </q1:parameter>
           <q1:parameter uniqueID="UID_SUB_213006" access="readWrite">
             <label lang="en">DAC6</label>
             <UINT />
             <q1:defaultValue value="0x0000" />
+            <q1:allowedValues>
+              <q1:range>
+                <q1:minValue value="0" />
+                <q1:maxValue value="1023" />
+              </q1:range>
+            </q1:allowedValues>
           </q1:parameter>
           <q1:parameter uniqueID="UID_SUB_213007" access="readWrite">
             <label lang="en">DAC7</label>
             <UINT />
             <q1:defaultValue value="0x0000" />
+            <q1:allowedValues>
+              <q1:range>
+                <q1:minValue value="0" />
+                <q1:maxValue value="1023" />
+              </q1:range>
+            </q1:allowedValues>
           </q1:parameter>
           <q1:parameter uniqueID="UID_SUB_213008" access="readWrite">
             <label lang="en">DAC8</label>
             <UINT />
             <q1:defaultValue value="0x0000" />
+            <q1:allowedValues>
+              <q1:range>
+                <q1:minValue value="0" />
+                <q1:maxValue value="1023" />
+              </q1:range>
+            </q1:allowedValues>
           </q1:parameter>
           <q1:parameter uniqueID="UID_OBJ_2131">
             <label lang="en">DAC_CommandEcho</label>
@@ -1419,42 +2214,42 @@
             <USINT />
             <q1:defaultValue value="0x08" />
           </q1:parameter>
-          <q1:parameter uniqueID="UID_SUB_213101">
+          <q1:parameter uniqueID="UID_SUB_213101" access="read">
             <label lang="en">DAC1</label>
             <UINT />
             <q1:defaultValue value="0x0000" />
           </q1:parameter>
-          <q1:parameter uniqueID="UID_SUB_213102">
+          <q1:parameter uniqueID="UID_SUB_213102" access="read">
             <label lang="en">DAC2</label>
             <UINT />
             <q1:defaultValue value="0x0000" />
           </q1:parameter>
-          <q1:parameter uniqueID="UID_SUB_213103">
+          <q1:parameter uniqueID="UID_SUB_213103" access="read">
             <label lang="en">DAC3</label>
             <UINT />
             <q1:defaultValue value="0x0000" />
           </q1:parameter>
-          <q1:parameter uniqueID="UID_SUB_213104">
+          <q1:parameter uniqueID="UID_SUB_213104" access="read">
             <label lang="en">DAC4</label>
             <UINT />
             <q1:defaultValue value="0x0000" />
           </q1:parameter>
-          <q1:parameter uniqueID="UID_SUB_213105">
+          <q1:parameter uniqueID="UID_SUB_213105" access="read">
             <label lang="en">DAC5</label>
             <UINT />
             <q1:defaultValue value="0x0000" />
           </q1:parameter>
-          <q1:parameter uniqueID="UID_SUB_213106">
+          <q1:parameter uniqueID="UID_SUB_213106" access="read">
             <label lang="en">DAC6</label>
             <UINT />
             <q1:defaultValue value="0x0000" />
           </q1:parameter>
-          <q1:parameter uniqueID="UID_SUB_213107">
+          <q1:parameter uniqueID="UID_SUB_213107" access="read">
             <label lang="en">DAC7</label>
             <UINT />
             <q1:defaultValue value="0x0000" />
           </q1:parameter>
-          <q1:parameter uniqueID="UID_SUB_213108">
+          <q1:parameter uniqueID="UID_SUB_213108" access="read">
             <label lang="en">DAC8</label>
             <UINT />
             <q1:defaultValue value="0x0000" />
@@ -1463,8 +2258,14 @@
             <label lang="en">Pot_SetPosition</label>
             <USINT />
             <q1:defaultValue value="0x00" />
+            <q1:allowedValues>
+              <q1:range>
+                <q1:minValue value="0" />
+                <q1:maxValue value="63" />
+              </q1:range>
+            </q1:allowedValues>
           </q1:parameter>
-          <q1:parameter uniqueID="UID_OBJ_2141">
+          <q1:parameter uniqueID="UID_OBJ_2141" access="read">
             <label lang="en">Pot_CommandEcho</label>
             <USINT />
             <q1:defaultValue value="0x00" />
@@ -1493,6 +2294,16 @@
           <CANopenObject index="1001" name="Error register" objectType="7" PDOmapping="TPDO" uniqueIDRef="UID_OBJ_1001" />
           <CANopenObject index="1008" name="Manufacturer device name" objectType="7" PDOmapping="no" uniqueIDRef="UID_OBJ_1008" />
           <CANopenObject index="100A" name="Manufacturer software version" objectType="7" PDOmapping="no" uniqueIDRef="UID_OBJ_100A" />
+          <CANopenObject index="1010" name="Store parameters" objectType="9" uniqueIDRef="UID_OBJ_1010" subNumber="3">
+            <CANopenSubObject subIndex="00" name="Highest sub-index supported" objectType="7" PDOmapping="no" uniqueIDRef="UID_SUB_101000" />
+            <CANopenSubObject subIndex="01" name="Save all parameters" objectType="7" PDOmapping="no" uniqueIDRef="UID_SUB_101001" />
+            <CANopenSubObject subIndex="02" name="Save communication parameters" objectType="7" PDOmapping="no" uniqueIDRef="UID_SUB_101002" />
+          </CANopenObject>
+          <CANopenObject index="1011" name="Restore default parameters" objectType="9" uniqueIDRef="UID_OBJ_1011" subNumber="3">
+            <CANopenSubObject subIndex="00" name="Highest sub-index supported" objectType="7" PDOmapping="no" uniqueIDRef="UID_SUB_101100" />
+            <CANopenSubObject subIndex="01" name="Restore all default parameters" objectType="7" PDOmapping="no" uniqueIDRef="UID_SUB_101101" />
+            <CANopenSubObject subIndex="02" name="Restore communication default parameters" objectType="7" PDOmapping="no" uniqueIDRef="UID_SUB_101102" />
+          </CANopenObject>
           <CANopenObject index="1014" name="COB-ID EMCY" objectType="7" PDOmapping="no" uniqueIDRef="UID_OBJ_1014" />
           <CANopenObject index="1017" name="Producer heartbeat time" objectType="7" PDOmapping="no" uniqueIDRef="UID_OBJ_1017" />
           <CANopenObject index="1018" name="Identity" objectType="9" uniqueIDRef="UID_OBJ_1018" subNumber="5">
@@ -1507,6 +2318,8 @@
             <CANopenSubObject subIndex="01" name="COB-ID client to server (rx)" objectType="7" PDOmapping="TPDO" uniqueIDRef="UID_SUB_120001" />
             <CANopenSubObject subIndex="02" name="COB-ID server to client (tx)" objectType="7" PDOmapping="TPDO" uniqueIDRef="UID_SUB_120002" />
           </CANopenObject>
+          <CANopenObject index="2000" name="Node-ID" objectType="7" PDOmapping="no" uniqueIDRef="UID_OBJ_2000" />
+          <CANopenObject index="2001" name="CAN bitrate" objectType="7" PDOmapping="no" uniqueIDRef="UID_OBJ_2001" />
           <CANopenObject index="2100" name="RelayGroupCommand" objectType="8" uniqueIDRef="UID_OBJ_2100" subNumber="57">
             <CANopenSubObject subIndex="00" name="Number of entries" objectType="7" PDOmapping="no" uniqueIDRef="UID_SUB_210000" />
             <CANopenSubObject subIndex="01" name="K1-K19" objectType="7" PDOmapping="no" uniqueIDRef="UID_SUB_210001" />
